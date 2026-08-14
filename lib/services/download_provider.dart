@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'download_service.dart';
 
 class DownloadProvider extends ChangeNotifier {
@@ -10,58 +9,83 @@ class DownloadProvider extends ChangeNotifier {
   // Lista de nombres de archivos de canciones ya descargadas
   final Set<String> _downloadedFileNames = {};
 
+  // Estado de notificaciones para la campanita
+  bool _hasNewCompletedDownload = false;
+  int _unreadDownloadsCount = 0;
+
   Map<String, double> get activeDownloads => _activeDownloads;
   Set<String> get downloadedFileNames => _downloadedFileNames;
+  bool get hasNewCompletedDownload => _hasNewCompletedDownload;
+  int get unreadDownloadsCount => _unreadDownloadsCount;
+
+  void clearNotifications() {
+    _hasNewCompletedDownload = false;
+    _unreadDownloadsCount = 0;
+    notifyListeners();
+  }
 
   DownloadProvider() {
     _loadDownloadedFiles();
   }
 
-  /// Escanea la carpeta local para saber qué canciones ya están descargadas
+  /// Escanea las carpetas locales para saber qué canciones ya están descargadas
   Future<void> _loadDownloadedFiles() async {
-    final hasPermission = await DownloadService.requestPermissions();
-    if (!hasPermission) return;
+    await DownloadService.requestPermissions();
+    _downloadedFileNames.clear();
 
-    final skyMusicDir = Directory('/storage/emulated/0/Music/Sky Music');
-    if (await skyMusicDir.exists()) {
-      final files = skyMusicDir.listSync();
-      _downloadedFileNames.clear();
-      for (var file in files) {
-        if (file is File && file.path.endsWith('.mp3')) {
-          _downloadedFileNames.add(file.path.split('/').last);
-        }
+    final directoriesToScan = [
+      Directory('/storage/emulated/0/Music/Sky Music'),
+      Directory('/storage/emulated/0/Download/Sky Music'),
+    ];
+
+    for (final dir in directoriesToScan) {
+      if (await dir.exists()) {
+        try {
+          final files = dir.listSync();
+          for (var file in files) {
+            if (file is File && (file.path.endsWith('.mp3') || file.path.endsWith('.m4a') || file.path.endsWith('.webm'))) {
+              _downloadedFileNames.add(file.path.split('/').last);
+            }
+          }
+        } catch (_) {}
       }
-      notifyListeners();
     }
+    notifyListeners();
   }
 
-  /// Recarga la lista manualmente (útil si se descarga algo o se borra externamente)
+  /// Recarga la lista manualmente
   Future<void> refreshDownloads() async {
     await _loadDownloadedFiles();
   }
 
-  /// Normaliza el título y artista tal como lo hace el DownloadService para verificar si existe
+  /// Verifica si una canción ya está descargada
   bool isDownloaded(String title, String artist) {
     final safeTitle = title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '');
     final safeArtist = artist.replaceAll(RegExp(r'[\\/:*?"<>|]'), '');
-    final fileName = '$safeTitle - $safeArtist.mp3';
-    return _downloadedFileNames.contains(fileName);
+    for (final ext in ['.mp3', '.m4a', '.webm']) {
+      final fileName = '$safeTitle - $safeArtist$ext';
+      if (_downloadedFileNames.contains(fileName)) return true;
+    }
+    return false;
   }
 
-  /// Retorna el progreso de una canción. -1 significa error, null significa que no está descargando.
+  /// Retorna el progreso de una canción en descarga
   double? getDownloadProgress(String videoId) {
     return _activeDownloads[videoId];
   }
 
-  /// Inicia la descarga global de una canción
+  /// Inicia la descarga de una canción
   Future<void> startDownload(Map<String, dynamic> song, String quality) async {
     final videoId = song['id'];
     final title = song['title'];
     final artist = song['artist'] ?? 'Desconocido';
 
-    // Marcar como iniciada (progreso 0.0)
+    // Marcar como iniciada
     _activeDownloads[videoId] = 0.0;
     notifyListeners();
+
+    final thumbnail = song['thumbnail'];
+    final album = song['album'];
 
     try {
       final savedPath = await DownloadService.downloadSong(
@@ -75,22 +99,22 @@ class DownloadProvider extends ChangeNotifier {
             notifyListeners();
           }
         },
+        thumbnail: thumbnail,
+        album: album,
       );
 
-      // Eliminamos de descargas activas porque ya terminó
       _activeDownloads.remove(videoId);
       
-      // Añadir directamente a la lista de descargados si sabemos el nombre
       if (savedPath != null) {
         _downloadedFileNames.add(savedPath.split('/').last);
+        _hasNewCompletedDownload = true;
+        _unreadDownloadsCount++;
       }
       
       notifyListeners();
     } catch (e) {
-      // Marcar con error
       _activeDownloads.remove(videoId);
       notifyListeners();
-      // Relanzar el error por si la UI lo necesita atrapar momentáneamente
       throw Exception('Error en descarga: $e');
     }
   }

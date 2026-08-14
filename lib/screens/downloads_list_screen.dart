@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../services/audio_manager.dart';
 import '../services/download_provider.dart';
+import '../services/download_service.dart';
+import 'player_screen.dart';
 
 class DownloadsListScreen extends StatelessWidget {
   const DownloadsListScreen({super.key});
@@ -80,8 +83,11 @@ class DownloadsListScreen extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final fileName = downloadedFiles[index];
-                      // fileName format is "Title - Artist.mp3"
-                      final cleanName = fileName.replaceAll('.mp3', '');
+                      // fileName format is "Title - Artist.mp3" or .m4a or .webm
+                      final cleanName = fileName
+                          .replaceAll('.mp3', '')
+                          .replaceAll('.m4a', '')
+                          .replaceAll('.webm', '');
                       final parts = cleanName.split(' - ');
                       final title = parts.isNotEmpty ? parts[0] : cleanName;
                       final artist = parts.length > 1 ? parts.sublist(1).join(' - ') : 'Desconocido';
@@ -93,13 +99,31 @@ class DownloadsListScreen extends StatelessWidget {
                         ),
                         title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(artist, style: const TextStyle(color: Colors.white54), maxLines: 1, overflow: TextOverflow.ellipsis),
-                        trailing: const Icon(Icons.check_circle, color: Colors.greenAccent),
+                        trailing: const Icon(Icons.play_circle_fill, color: Colors.greenAccent, size: 28),
+                        onTap: () async {
+                          final skyMusicDir = await DownloadService.getStorageDirectory();
+                          final filePath = '${skyMusicDir.path}/$fileName';
+                          if (context.mounted) {
+                            context.read<AudioManager>().playLocalFile(
+                              filePath: filePath,
+                              title: title,
+                              artist: artist,
+                            );
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const PlayerScreen(),
+                              ),
+                            );
+                          }
+                        },
                       );
                     },
                     childCount: downloadedFiles.length,
                   ),
                 ),
               ],
+              const SliverToBoxAdapter(child: SizedBox(height: 120)),
             ],
           );
         },

@@ -13,16 +13,58 @@ class MiniPlayer extends StatelessWidget {
     return Consumer<AudioManager>(
       builder: (context, audioManager, child) {
         final song = audioManager.currentSong;
-        if (song == null) return const SizedBox.shrink();
+        final title = audioManager.displayTitle;
+        final artist = audioManager.displayArtist;
+        final thumbnail = audioManager.displayThumbnail;
+
+        if (song == null && title == 'Sin reproducción') return const SizedBox.shrink();
+
+        Widget artworkWidget;
+        if (song != null) {
+          artworkWidget = QueryArtworkWidget(
+            id: song.id,
+            type: ArtworkType.AUDIO,
+            artworkWidth: 45,
+            artworkHeight: 45,
+            nullArtworkWidget: Container(
+              width: 45,
+              height: 45,
+              color: const Color(0xFF111130),
+              child: const Icon(Icons.music_note, color: Colors.blueAccent),
+            ),
+          );
+        } else if (thumbnail != null && thumbnail.isNotEmpty) {
+          artworkWidget = Image.network(
+            thumbnail,
+            width: 45,
+            height: 45,
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Container(
+              width: 45,
+              height: 45,
+              color: const Color(0xFF111130),
+              child: const Icon(Icons.music_note, color: Colors.blueAccent),
+            ),
+          );
+        } else {
+          artworkWidget = Container(
+            width: 45,
+            height: 45,
+            color: const Color(0xFF111130),
+            child: const Icon(Icons.music_note, color: Colors.blueAccent),
+          );
+        }
 
         return GestureDetector(
           onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const PlayerScreen(),
-              ),
-            );
+            if (title != 'Sin reproducción') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const PlayerScreen(),
+                ),
+              );
+            }
           },
           child: Container(
             height: 65,
@@ -45,18 +87,7 @@ class MiniPlayer extends StatelessWidget {
                 // Portada
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: QueryArtworkWidget(
-                    id: song.id,
-                    type: ArtworkType.AUDIO,
-                    artworkWidth: 45,
-                    artworkHeight: 45,
-                    nullArtworkWidget: Container(
-                      width: 45,
-                      height: 45,
-                      color: const Color(0xFF111130),
-                      child: const Icon(Icons.music_note, color: Colors.blueAccent),
-                    ),
-                  ),
+                  child: artworkWidget,
                 ),
                 const SizedBox(width: 12),
                 // Info
@@ -66,13 +97,13 @@ class MiniPlayer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        song.title,
+                        title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
                       ),
                       Text(
-                        song.artist ?? 'Artista desconocido',
+                        artist,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: Colors.white54, fontSize: 12),

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
+import '../services/audio_manager.dart';
 import '../services/download_service.dart';
 import '../services/download_provider.dart';
 import 'downloads_list_screen.dart';
+import 'player_screen.dart';
 
 class DownloadScreen extends StatefulWidget {
   const DownloadScreen({super.key});
@@ -17,31 +19,9 @@ class _DownloadScreenState extends State<DownloadScreen> {
   final TextEditingController _searchController = TextEditingController();
   List<dynamic> _searchResults = [];
   bool _isLoading = false;
-  
-  // Reproductor para la vista previa
-  final AudioPlayer _audioPlayer = AudioPlayer();
-  String? _currentlyPlayingId;
-  bool _isPlaying = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _audioPlayer.playerStateStream.listen((state) {
-      if (mounted) {
-        setState(() {
-          _isPlaying = state.playing;
-          if (state.processingState == ProcessingState.completed) {
-            _isPlaying = false;
-            _currentlyPlayingId = null;
-          }
-        });
-      }
-    });
-  }
 
   @override
   void dispose() {
-    _audioPlayer.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -72,45 +52,83 @@ class _DownloadScreenState extends State<DownloadScreen> {
 
   Future<void> _togglePlayPause(Map<String, dynamic> song) async {
     final videoId = song['id'];
-    try {
-      if (_currentlyPlayingId == videoId) {
-        if (_isPlaying) {
-          await _audioPlayer.pause();
-        } else {
-          await _audioPlayer.play();
-        }
+    final audioManager = context.read<AudioManager>();
+
+    // Si ya es la canción que se está reproduciendo actualmente
+    if (audioManager.currentStreamSong?['id'] == videoId) {
+      if (audioManager.isPlaying) {
+        await audioManager.audioPlayer.pause();
       } else {
-        // Nueva canción seleccionada
-        setState(() {
-          _currentlyPlayingId = videoId;
-          _isPlaying = true; // Mostrar loading simulado mientras carga
-        });
-        
-        final streamUrl = await DownloadService.getStreamUrl(videoId);
-        
-        // Al usar just_audio_background, es obligatorio usar un MediaItem tag
-        final source = AudioSource.uri(
-          Uri.parse(streamUrl),
-          tag: MediaItem(
-            id: videoId,
-            title: song['title'],
-            artist: song['artist'] ?? 'Desconocido',
-            artUri: Uri.parse(song['thumbnail'] ?? ''),
-          ),
+        await audioManager.audioPlayer.play();
+      }
+      return;
+    }
+
+    // Mostrar feedback de carga
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Cargando "${song['title']}"...'),
+        duration: const Duration(seconds: 2),
+        backgroundColor: Colors.blueAccent,
+      ),
+    );
+
+    try {
+      final streamUrl = await DownloadService.getStreamUrl(
+        videoId,
+        title: song['title'],
+        artist: song['artist'],
+      );
+      if (mounted) {
+        await audioManager.playStreamUrl(
+          videoId: videoId,
+          streamUrl: streamUrl,
+          title: song['title'],
+          artist: song['artist'] ?? 'Desconocido',
+          thumbnail: song['thumbnail'],
         );
-        
-        await _audioPlayer.setAudioSource(source);
-        await _audioPlayer.play();
+        if (context.mounted) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const PlayerScreen()),
+          );
+        }
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al reproducir: $e'), backgroundColor: Colors.redAccent),
-      );
-      setState(() {
-        _currentlyPlayingId = null;
-        _isPlaying = false;
-      });
+      if (mounted) {
+        _showErrorDialog('Error al reproducir', e);
+      }
     }
+  }
+
+  void _showErrorDialog(String title, dynamic error) {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFF1E1E38),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.bug_report, color: Colors.redAccent),
+            const SizedBox(width: 8),
+            Text(title, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+          ],
+        ),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            error.toString(),
+            style: const TextStyle(color: Colors.white70, fontSize: 12, fontFamily: 'monospace'),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cerrar', style: TextStyle(color: Colors.blueAccent)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showDownloadOptions(Map<String, dynamic> song) {
@@ -187,13 +205,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: $e'),
-            backgroundColor: Colors.redAccent,
-            duration: const Duration(seconds: 4),
-          ),
-        );
+        _showErrorDialog('Error al descargar', e);
       }
     }
   }
@@ -275,10 +287,10 @@ class _DownloadScreenState extends State<DownloadScreen> {
           if (!_isLoading && _searchResults.isNotEmpty)
             Expanded(
               child: ListView.builder(
+                padding: const EdgeInsets.only(bottom: 120),
                 itemCount: _searchResults.length,
                 itemBuilder: (context, index) {
                   final song = _searchResults[index];
-                  final isCurrentlyPlaying = _currentlyPlayingId == song['id'];
                   
                   return ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -309,14 +321,16 @@ class _DownloadScreenState extends State<DownloadScreen> {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: Colors.white54),
                     ),
-                    trailing: Consumer<DownloadProvider>(
-                      builder: (context, provider, child) {
+                    trailing: Consumer2<DownloadProvider, AudioManager>(
+                      builder: (context, provider, audioManager, child) {
                         final videoId = song['id'];
                         final title = song['title'];
                         final artist = song['artist'] ?? 'Desconocido';
                         
                         final isDownloaded = provider.isDownloaded(title, artist);
                         final downloadProgress = provider.getDownloadProgress(videoId);
+                        final isCurrentlyPlaying = audioManager.currentStreamSong?['id'] == videoId;
+                        final isPlaying = isCurrentlyPlaying && audioManager.isPlaying;
                         
                         Widget downloadWidget;
                         if (isDownloaded) {
@@ -343,7 +357,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
                           children: [
                             IconButton(
                               icon: Icon(
-                                isCurrentlyPlaying && _isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
+                                isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill,
                                 color: Colors.blueAccent,
                                 size: 35,
                               ),

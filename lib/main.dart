@@ -6,10 +6,15 @@ import 'core/theme.dart';
 import 'screens/splash_screen.dart';
 import 'services/audio_manager.dart';
 import 'services/download_provider.dart';
+import 'services/playlist_provider.dart';
+
+import 'services/stream_proxy_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
+  await StreamProxyService.init();
+
   await JustAudioBackground.init(
     androidNotificationChannelId: 'com.ryanheise.bg_demo.channel.audio',
     androidNotificationChannelName: 'Audio playback',
@@ -22,6 +27,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AudioManager()),
         ChangeNotifierProvider(create: (_) => DownloadProvider()),
+        ChangeNotifierProvider(create: (_) => PlaylistProvider()),
       ],
       child: const MainApp(),
     ),
