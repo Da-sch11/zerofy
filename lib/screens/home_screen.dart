@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -7,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../services/audio_manager.dart';
 import '../services/download_provider.dart';
 import '../services/download_service.dart';
-import '../widgets/mini_player.dart';
 import 'download_screen.dart';
 import 'downloads_list_screen.dart';
 import 'favorites_screen.dart';
@@ -253,12 +251,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: const Color(0xFF141426),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
-                        color: isPlaying ? Colors.blueAccent.withOpacity(0.6) : Colors.white.withOpacity(0.08),
+                        color: isPlaying ? Colors.blueAccent.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.08),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: isPlaying ? Colors.blueAccent.withOpacity(0.25) : Colors.black.withOpacity(0.4),
+                          color: isPlaying ? Colors.blueAccent.withValues(alpha: 0.25) : Colors.black.withValues(alpha: 0.4),
                           blurRadius: 12,
                           spreadRadius: 1,
                         ),
@@ -394,12 +392,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: const Color(0xFF141426),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: hasNotifications ? Colors.redAccent.withOpacity(0.8) : Colors.white.withOpacity(0.1),
+                      color: hasNotifications ? Colors.redAccent.withValues(alpha: 0.8) : Colors.white.withValues(alpha: 0.1),
                       width: 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: hasNotifications ? Colors.redAccent.withOpacity(0.3) : Colors.black.withOpacity(0.3),
+                        color: hasNotifications ? Colors.redAccent.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.3),
                         blurRadius: 10,
                       ),
                     ],
@@ -461,10 +459,10 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF161626),
           borderRadius: BorderRadius.circular(25),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -567,7 +565,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () {
                   context.read<AudioManager>().loadPlaylist([song], 0);
                 },
-              )),
+             )),
 
         const SizedBox(height: 20),
 
@@ -595,7 +593,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final artist = song['artist'] ?? 'Desconocido';
             final thumbnail = song['thumbnail'] ?? '';
 
-            final playSongAndOpenPlayer = () async {
+            Future<Null> playSongAndOpenPlayer() async {
               final audioManager = context.read<AudioManager>();
 
               if (audioManager.currentStreamSong?['id'] == videoId) {
@@ -641,7 +639,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
                 }
               }
-            };
+            }
 
             return ListTile(
               contentPadding: EdgeInsets.zero,
@@ -792,7 +790,7 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: colors.first.withOpacity(0.3),
+              color: colors.first.withValues(alpha: 0.3),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -831,7 +829,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFF141426),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white.withOpacity(0.05)),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
             ),
             child: Row(
               children: [
@@ -865,7 +863,7 @@ class _HomeScreenState extends State<HomeScreen> {
               final parts = cleanName.split(' - ');
               final title = parts.isNotEmpty ? parts[0] : cleanName;
               final artist = parts.length > 1 ? parts.sublist(1).join(' - ') : 'Desconocido';
-              final filePath = '/storage/emulated/0/Music/Sky Music/$fileName';
+              final filePath = '/storage/emulated/0/Music/Zerofy/$fileName';
 
               return GestureDetector(
                 onTap: () {
@@ -882,7 +880,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF161628),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -943,7 +941,7 @@ class _HomeScreenState extends State<HomeScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF141426),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.white.withOpacity(0.05)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -981,7 +979,7 @@ class _HomeScreenState extends State<HomeScreen> {
           final title = song['title'];
           final artist = song['artist'] ?? 'Desconocido';
           final thumbnail = song['thumbnail'] ?? '';
-          final playSongAndOpenPlayer = () async {
+          Future<Null> playSongAndOpenPlayer() async {
             final audioManager = context.read<AudioManager>();
 
             if (audioManager.currentStreamSong?['id'] == videoId) {
@@ -1027,7 +1025,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
               }
             }
-          };
+          }
 
           return GestureDetector(
             onTap: playSongAndOpenPlayer,
@@ -1037,7 +1035,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF161628),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withOpacity(0.08)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 import 'package:provider/provider.dart';
 import '../services/audio_manager.dart';
 import '../services/download_service.dart';
@@ -197,7 +195,7 @@ class _DownloadScreenState extends State<DownloadScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('¡Descarga completada!\nGuardado en Sky Music'),
+            content: Text('¡Descarga completada!\nGuardado en Zerofy'),
             backgroundColor: Colors.green,
             duration: const Duration(seconds: 4),
           ),
@@ -417,7 +415,7 @@ class _EmptySearchAnimationState extends State<_EmptySearchAnimation> with Singl
               height: 100 + (_controller.value * 80),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.blueAccent.withOpacity((1.0 - _controller.value) * 0.3),
+                color: Colors.blueAccent.withValues(alpha: (1.0 - _controller.value) * 0.3),
               ),
             ),
             Container(
@@ -425,7 +423,7 @@ class _EmptySearchAnimationState extends State<_EmptySearchAnimation> with Singl
               height: 80 + (_controller.value * 40),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.cyanAccent.withOpacity((1.0 - _controller.value) * 0.5),
+                color: Colors.cyanAccent.withValues(alpha: (1.0 - _controller.value) * 0.5),
               ),
             ),
             Container(
@@ -436,7 +434,7 @@ class _EmptySearchAnimationState extends State<_EmptySearchAnimation> with Singl
                 color: Colors.black,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blueAccent.withOpacity(0.5),
+                    color: Colors.blueAccent.withValues(alpha: 0.5),
                     blurRadius: 20,
                     spreadRadius: 2,
                   ),

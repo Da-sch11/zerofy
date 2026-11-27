@@ -224,19 +224,19 @@ class _SongsScreenState extends State<SongsScreen> {
                                             margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                                             decoration: BoxDecoration(
                                               color: isCurrentSong
-                                                  ? Colors.blueAccent.withOpacity(0.15)
-                                                  : Colors.white.withOpacity(0.04),
+                                                  ? Colors.blueAccent.withValues(alpha: 0.15)
+                                                  : Colors.white.withValues(alpha: 0.04),
                                               borderRadius: BorderRadius.circular(16),
                                               border: Border.all(
                                                 color: isCurrentSong
-                                                    ? Colors.blueAccent.withOpacity(0.6)
-                                                    : Colors.white.withOpacity(0.06),
+                                                    ? Colors.blueAccent.withValues(alpha: 0.6)
+                                                    : Colors.white.withValues(alpha: 0.06),
                                                 width: isCurrentSong ? 1.5 : 1,
                                               ),
                                               boxShadow: isCurrentSong
                                                   ? [
                                                       BoxShadow(
-                                                        color: Colors.blueAccent.withOpacity(0.2),
+                                                        color: Colors.blueAccent.withValues(alpha: 0.2),
                                                         blurRadius: 8,
                                                         offset: const Offset(0, 2),
                                                       )
@@ -314,7 +314,7 @@ class _SongsScreenState extends State<SongsScreen> {
                                                               overflow: TextOverflow.ellipsis,
                                                               style: TextStyle(
                                                                 color: isCurrentSong
-                                                                    ? Colors.blueAccent.withOpacity(0.8)
+                                                                    ? Colors.blueAccent.withValues(alpha: 0.8)
                                                                     : Colors.white54,
                                                                 fontSize: 12.5,
                                                               ),
@@ -407,12 +407,12 @@ class _SongsScreenState extends State<SongsScreen> {
                           color: const Color(0xFF1E1E2C),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
+                            color: Colors.white.withValues(alpha: 0.1),
                             width: 1,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.35),
+                              color: Colors.black.withValues(alpha: 0.35),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -429,7 +429,7 @@ class _SongsScreenState extends State<SongsScreen> {
                           decoration: InputDecoration(
                             hintText: 'Buscar por título o artista...',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.4),
+                              color: Colors.white.withValues(alpha: 0.4),
                               fontSize: 14,
                             ),
                             prefixIcon: const Icon(

@@ -1,4 +1,4 @@
-import 'package:dio/dio.dart';
+﻿import 'package:dio/dio.dart';
 
 String safe(String s, int max) => s.length > max ? s.substring(0, max) : s;
 
@@ -24,7 +24,7 @@ void main() async {
       final response = await dio.get(
         '$inst/streams/$videoId',
         options: Options(
-          headers: {'User-Agent': 'SkyMusic/1.0 (Android)'},
+          headers: {'User-Agent': 'Zerofy/1.0'},
           receiveTimeout: const Duration(seconds: 10),
           validateStatus: (_) => true,
         ),
@@ -69,7 +69,7 @@ void main() async {
       final response = await dio.get(
         '$inst/api/v1/videos/$videoId',
         options: Options(
-          headers: {'User-Agent': 'SkyMusic/1.0'},
+          headers: {'User-Agent': 'Zerofy/1.0'},
           receiveTimeout: const Duration(seconds: 8),
           validateStatus: (_) => true,
         ),

@@ -73,10 +73,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       decoration: BoxDecoration(
         color: const Color(0xEE1E1E2C),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.white.withOpacity(0.12), width: 1.5),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 1.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withValues(alpha: 0.5),
             blurRadius: 20,
             spreadRadius: 2,
             offset: const Offset(0, 8),
@@ -116,7 +116,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFE91E63).withOpacity(0.5),
+                    color: const Color(0xFFE91E63).withValues(alpha: 0.5),
                     blurRadius: 12,
                     spreadRadius: 1,
                   ),

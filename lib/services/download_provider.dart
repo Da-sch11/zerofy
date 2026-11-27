@@ -34,8 +34,8 @@ class DownloadProvider extends ChangeNotifier {
     _downloadedFileNames.clear();
 
     final directoriesToScan = [
-      Directory('/storage/emulated/0/Music/Sky Music'),
-      Directory('/storage/emulated/0/Download/Sky Music'),
+      Directory('/storage/emulated/0/Music/Zerofy'),
+      Directory('/storage/emulated/0/Download/Zerofy'),
     ];
 
     for (final dir in directoriesToScan) {

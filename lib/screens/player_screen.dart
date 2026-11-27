@@ -148,7 +148,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           ),
           BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-            child: Container(color: Colors.black.withOpacity(0.6)),
+            child: Container(color: Colors.black.withValues(alpha: 0.6)),
           ),
 
           SafeArea(
@@ -276,7 +276,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blueAccent.withOpacity(0.25),
+                    color: Colors.blueAccent.withValues(alpha: 0.25),
                     blurRadius: 30,
                     spreadRadius: 4,
                   ),
@@ -290,7 +290,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                 height: 210,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.blueAccent.withOpacity(0.4), width: 3),
+                  border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.4), width: 3),
                 ),
                 child: ClipOval(
                   child: RepaintBoundary(
@@ -426,7 +426,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   activeTrackColor: Colors.blueAccent,
                   inactiveTrackColor: Colors.white12,
                   thumbColor: Colors.white,
-                  overlayColor: Colors.blueAccent.withOpacity(0.2),
+                  overlayColor: Colors.blueAccent.withValues(alpha: 0.2),
                 ),
                 child: Slider(
                   min: 0,
@@ -490,7 +490,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blueAccent.withOpacity(0.5),
+                    color: Colors.blueAccent.withValues(alpha: 0.5),
                     blurRadius: 20,
                     spreadRadius: 2,
                   ),
@@ -526,9 +526,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         return Container(
           height: 150,
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.7),
+            color: Colors.black.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.blueAccent.withOpacity(0.5)),
+            border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.5)),
           ),
           child: RotatedBox(
             quarterTurns: 3,
@@ -579,9 +579,9 @@ class _EqualizerSheet extends StatelessWidget {
             filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.85),
+                color: Colors.black.withValues(alpha: 0.85),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: Colors.blueAccent.withOpacity(0.3)),
+                border: Border.all(color: Colors.blueAccent.withValues(alpha: 0.3)),
               ),
               padding: const EdgeInsets.all(24),
               child: SafeArea(
@@ -635,7 +635,7 @@ class _EqualizerSheet extends StatelessWidget {
                               ),
                               backgroundColor: isSelected ? Colors.blueAccent : const Color(0xFF1A1A3A),
                               side: BorderSide(
-                                color: isSelected ? Colors.blueAccent : Colors.blueAccent.withOpacity(0.4),
+                                color: isSelected ? Colors.blueAccent : Colors.blueAccent.withValues(alpha: 0.4),
                                 width: isSelected ? 0 : 0.5,
                               ),
                               onPressed: () => audioManager.setPreset(preset),

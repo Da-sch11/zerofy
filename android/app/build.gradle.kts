@@ -11,7 +11,7 @@ repositories {
 }
 
 android {
-    namespace = "com.example.skymusic"
+    namespace = "com.zerofy.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -25,7 +25,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.skymusic"
+        applicationId = "com.zerofy.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

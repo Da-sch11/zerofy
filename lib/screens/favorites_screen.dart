@@ -50,8 +50,8 @@ class FavoritesScreen extends StatelessWidget {
                       height: 90,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFE91E63).withOpacity(0.15),
-                        border: Border.all(color: const Color(0xFFE91E63).withOpacity(0.4), width: 2),
+                        color: const Color(0xFFE91E63).withValues(alpha: 0.15),
+                        border: Border.all(color: const Color(0xFFE91E63).withValues(alpha: 0.4), width: 2),
                       ),
                       child: const Icon(Icons.favorite_rounded, size: 48, color: Color(0xFFE91E63)),
                     ),
@@ -86,10 +86,10 @@ class FavoritesScreen extends StatelessWidget {
                   return Container(
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     decoration: BoxDecoration(
-                      color: isCurrentSong ? Colors.blueAccent.withOpacity(0.15) : Colors.white.withOpacity(0.04),
+                      color: isCurrentSong ? Colors.blueAccent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isCurrentSong ? Colors.blueAccent.withOpacity(0.6) : Colors.white.withOpacity(0.06),
+                        color: isCurrentSong ? Colors.blueAccent.withValues(alpha: 0.6) : Colors.white.withValues(alpha: 0.06),
                       ),
                     ),
                     child: ListTile(

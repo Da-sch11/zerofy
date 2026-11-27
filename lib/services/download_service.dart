@@ -212,14 +212,14 @@ class DownloadService {
   }
 
   static Future<Directory> getStorageDirectory() async {
-    final primaryDir = Directory('/storage/emulated/0/Music/Sky Music');
+    final primaryDir = Directory('/storage/emulated/0/Music/Zerofy');
     try {
       if (!await primaryDir.exists()) {
         await primaryDir.create(recursive: true);
       }
       return primaryDir;
     } catch (_) {
-      final downloadDir = Directory('/storage/emulated/0/Download/Sky Music');
+      final downloadDir = Directory('/storage/emulated/0/Download/Zerofy');
       try {
         if (!await downloadDir.exists()) {
           await downloadDir.create(recursive: true);
@@ -227,7 +227,7 @@ class DownloadService {
         return downloadDir;
       } catch (_) {
         final appExtDir = await getExternalStorageDirectory();
-        final fallbackDir = Directory('${appExtDir?.path}/Sky Music');
+        final fallbackDir = Directory('${appExtDir?.path}/Zerofy');
         if (!await fallbackDir.exists()) {
           await fallbackDir.create(recursive: true);
         }
@@ -256,10 +256,10 @@ class DownloadService {
     _log('📥 [DESCARGA] Iniciando descarga de "$title"...');
     await requestPermissions();
 
-    final skyMusicDir = await getStorageDirectory();
+    final zerofyDir = await getStorageDirectory();
     final safeTitle = title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '');
     final safeArtist = artist.replaceAll(RegExp(r'[\\/:*?"<>|]'), '');
-    final filePath = '${skyMusicDir.path}/$safeTitle - $safeArtist.m4a';
+    final filePath = '${zerofyDir.path}/$safeTitle - $safeArtist.m4a';
 
     // Obtener la URL del stream utilizando el pipeline de extracción (NewPipe nativo primero)
     final streamUrl = await getStreamUrl(videoId, title: title, artist: artist);

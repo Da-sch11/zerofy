@@ -101,8 +101,8 @@ class DownloadsListScreen extends StatelessWidget {
                         subtitle: Text(artist, style: const TextStyle(color: Colors.white54), maxLines: 1, overflow: TextOverflow.ellipsis),
                         trailing: const Icon(Icons.play_circle_fill, color: Colors.greenAccent, size: 28),
                         onTap: () async {
-                          final skyMusicDir = await DownloadService.getStorageDirectory();
-                          final filePath = '${skyMusicDir.path}/$fileName';
+                          final zerofyDir = await DownloadService.getStorageDirectory();
+                          final filePath = '${zerofyDir.path}/$fileName';
                           if (context.mounted) {
                             context.read<AudioManager>().playLocalFile(
                               filePath: filePath,

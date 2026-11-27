@@ -1,4 +1,4 @@
-package com.example.skymusic
+﻿package com.zerofy.app
 
 import android.util.Log
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -26,16 +26,16 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : AudioServiceActivity() {
 
-    private val CHANNEL = "com.example.skymusic/native"
+    private val CHANNEL = "com.zerofy.app/native"
     private val scope = CoroutineScope(Dispatchers.IO)
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
         try {
-            NewPipe.init(SkyMusicDownloader.instance, Localization.DEFAULT, ContentCountry("US"))
+            NewPipe.init(ZerofyDownloader.instance, Localization.DEFAULT, ContentCountry("US"))
         } catch (e: Exception) {
-            Log.w("SkyMusicNative", "NewPipe ya inicializado: ${e.message}")
+            Log.w("ZerofyNative", "NewPipe ya inicializado: ${e.message}")
         }
 
         MethodChannel(
@@ -57,7 +57,7 @@ class MainActivity : AudioServiceActivity() {
                                 else result.error("NO_STREAM", "No audio stream found for $videoId", null)
                             }
                         } catch (e: Exception) {
-                            Log.e("SkyMusicNative", "Error en getStreamUrlNative: ${e.message}", e)
+                            Log.e("ZerofyNative", "Error en getStreamUrlNative: ${e.message}", e)
                             withContext(Dispatchers.Main) {
                                 result.error("EXTRACT_ERROR", e.message, null)
                             }
@@ -77,7 +77,7 @@ class MainActivity : AudioServiceActivity() {
                                 result.success(results)
                             }
                         } catch (e: Exception) {
-                            Log.e("SkyMusicNative", "Error en searchVideosNative: ${e.message}", e)
+                            Log.e("ZerofyNative", "Error en searchVideosNative: ${e.message}", e)
                             withContext(Dispatchers.Main) {
                                 result.error("SEARCH_ERROR", e.message, null)
                             }
@@ -93,7 +93,7 @@ class MainActivity : AudioServiceActivity() {
                             arrayOf(path),
                             null
                         ) { scanPath, uri ->
-                            Log.i("SkyMusicNative", "MediaScanner escaneó $scanPath -> $uri")
+                            Log.i("ZerofyNative", "MediaScanner escaneó $scanPath -> $uri")
                         }
                         result.success(true)
                     } else {
@@ -114,7 +114,7 @@ class MainActivity : AudioServiceActivity() {
             "https://music.youtube.com/watch?v=$videoId"
         )
 
-        for (targetUrl in urlsToTry) {
+        for (targetUrl in
             try {
                 val extractor = youtube.getStreamExtractor(targetUrl)
                 try {
@@ -137,7 +137,7 @@ class MainActivity : AudioServiceActivity() {
 
                     val bestStream = m4aStream ?: audioStreams.maxByOrNull { it.averageBitrate }
                     if (bestStream?.content != null) {
-                        Log.i("SkyMusicNative", "Stream audio exitoso con URL: $targetUrl")
+                        Log.i("ZerofyNative", "Stream audio exitoso con URL: $targetUrl")
                         return bestStream.content
                     }
                 }
@@ -149,18 +149,18 @@ class MainActivity : AudioServiceActivity() {
                         .firstOrNull()
                     val bestVideo = mp4Stream ?: videoStreams.firstOrNull()
                     if (bestVideo?.content != null) {
-                        Log.i("SkyMusicNative", "Stream muxed exitoso con URL: $targetUrl")
+                        Log.i("ZerofyNative", "Stream muxed exitoso con URL: $targetUrl")
                         return bestVideo.content
                     }
                 }
 
                 val hls = extractor.hlsUrl
                 if (!hls.isNullOrEmpty()) {
-                    Log.i("SkyMusicNative", "Stream HLS exitoso con URL: $targetUrl")
+                    Log.i("ZerofyNative", "Stream HLS exitoso con URL: $targetUrl")
                     return hls
                 }
             } catch (e: Exception) {
-                Log.w("SkyMusicNative", "Falló extracción para $targetUrl: ${e.message}")
+                Log.w("ZerofyNative", "Falló extracción para $targetUrl: ${e.message}")
             }
         }
         return null
@@ -226,7 +226,7 @@ class MainActivity : AudioServiceActivity() {
     }
 }
 
-class SkyMusicDownloader private constructor() : Downloader() {
+class ZerofyDownloader private constructor() : Downloader() {
 
     private val cookieStore = ConcurrentHashMap<String, MutableList<Cookie>>()
 
@@ -258,7 +258,7 @@ class SkyMusicDownloader private constructor() : Downloader() {
         .build()
 
     companion object {
-        val instance: SkyMusicDownloader by lazy { SkyMusicDownloader() }
+        val instance: ZerofyDownloader by lazy { ZerofyDownloader() }
 
         private const val USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +

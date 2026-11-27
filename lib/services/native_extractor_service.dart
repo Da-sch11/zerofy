@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// Servicio de comunicación con NewPipe Extractor nativo en Android.
 class NativeService {
   static const MethodChannel _channel =
-      MethodChannel('com.example.skymusic/native');
+      MethodChannel('com.zerofy.app/native');
 
   static void _log(String message) {
     final timestamp =
